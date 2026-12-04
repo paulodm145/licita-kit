@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Modules\Edital\Console;
 
-use App\Services\EditalIngestor;
+use App\Modules\Edital\Services\EditalIngestor;
 use Illuminate\Console\Command;
 use Throwable;
 

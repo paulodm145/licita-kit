@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Modules\Edital\Http\Controllers;
 
-use App\Ai\Agents\HabilitationAnalyst;
-use App\Services\EditalIngestor;
+use App\Http\Controllers\Controller;
+use App\Modules\Edital\Ai\Agents\HabilitationAnalyst;
+use App\Modules\Edital\Services\EditalIngestor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;

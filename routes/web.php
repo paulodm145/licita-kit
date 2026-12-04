@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\EditalController;
+use App\Modules\Edital\Http\Controllers\EditalController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'app');

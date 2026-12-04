@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Ai\Agents;
+namespace App\Modules\Edital\Ai\Agents;
 
-use App\Models\Document;
-use App\Models\DocumentChunk;
+use App\Modules\Edital\Models\Document;
+use App\Modules\Edital\Models\DocumentChunk;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Attributes\Provider;

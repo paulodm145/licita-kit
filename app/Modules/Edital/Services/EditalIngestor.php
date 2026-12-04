@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Services;
+namespace App\Modules\Edital\Services;
 
-use App\Models\Document;
+use App\Modules\Edital\Models\Document;
 use Illuminate\Support\Facades\Process;
 use Laravel\Ai\Embeddings;
 use RuntimeException;

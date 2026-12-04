@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Modules\Edital\Console;
 
-use App\Ai\Agents\HabilitationAnalyst;
-use App\Models\Document;
+use App\Modules\Edital\Ai\Agents\HabilitationAnalyst;
+use App\Modules\Edital\Models\Document;
 use Illuminate\Console\Command;
 
 class AnalyzeEdital extends Command

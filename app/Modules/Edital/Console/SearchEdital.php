@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Modules\Edital\Console;
 
-use App\Models\Document;
-use App\Models\DocumentChunk;
+use App\Modules\Edital\Models\Document;
+use App\Modules\Edital\Models\DocumentChunk;
 use Illuminate\Console\Command;
 
 class SearchEdital extends Command

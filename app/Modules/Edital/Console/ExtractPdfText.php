@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Modules\Edital\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Process;
