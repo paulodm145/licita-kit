@@ -3,10 +3,10 @@
 # Prepara o ambiente de desenvolvimento do licita-kit com Docker Compose.
 #
 # Uso:
-#   ./scripts/setup.sh                 instala e sobe o ambiente
-#   ./scripts/setup.sh --update-deps   também resolve as dependências do Composer para PHP 8.3
-#   ./scripts/setup.sh --test          roda a suíte de testes no final
-#   ./scripts/setup.sh --help
+#   ./setup.sh                 instala e sobe o ambiente
+#   ./setup.sh --update-deps   também resolve as dependências do Composer para PHP 8.3
+#   ./setup.sh --test          roda a suíte de testes no final
+#   ./setup.sh --help
 #
 # Pode ser executado de novo sem problema: cada etapa verifica o que já existe.
 
@@ -31,7 +31,7 @@ for arg in "$@"; do
     esac
 done
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")"
 
 step() { printf '\n\033[1;34m==> %s\033[0m\n' "$1"; }
 fail() { printf '\033[1;31mErro: %s\033[0m\n' "$1" >&2; exit 1; }
@@ -83,7 +83,7 @@ if [ "$UPDATE_DEPS" = true ]; then
     app composer update --with-all-dependencies --no-interaction
 else
     app composer install --no-interaction \
-        || fail "composer install falhou. Se o erro citar a versão do PHP, rode: ./scripts/setup.sh --update-deps"
+        || fail "composer install falhou. Se o erro citar a versão do PHP, rode: ./setup.sh --update-deps"
 fi
 
 step "Instalando dependências JavaScript"

@@ -35,7 +35,7 @@ Pré-requisito: Docker com o plugin Docker Compose.
 ```bash
 git clone git@github.com:paulodm145/licita-kit.git
 cd licita-kit
-./scripts/setup.sh
+./setup.sh
 ```
 
 O script cria o `.env`, constrói as imagens, sobe PostgreSQL e Redis, garante o banco
