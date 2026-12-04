@@ -64,6 +64,9 @@ Regras:
   instância em cache no worker nunca é compartilhada entre tenants.
 - A `APP_KEY` decifra todas as chaves. Ela tem backup separado do banco.
 - `ai_usage_logs` registra tokens e custo estimado por operação.
+- O cache de embeddings do SDK usa driver, modelo e conteúdo como chave, não o nome do provedor.
+  Para editais (documentos públicos) isso é aceitável e economiza a chave do cliente. Documentos
+  privados do cofre geram embeddings **sem** `->cache()`.
 - Enquanto a coluna for `vector(1536)`, só são aceitos modelos de embedding com 1536 dimensões.
 
 ## Empresas
