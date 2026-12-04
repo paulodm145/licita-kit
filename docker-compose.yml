@@ -11,6 +11,20 @@ services:
     depends_on:
       - db
       - redis
+      - pdf-service
+
+  # Executa os jobs. As filas ficam em ordem de prioridade: ai (análises),
+  # default e ocr (mais lenta e pesada em CPU).
+  worker:
+    build: ./docker/php
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    command: php artisan queue:work redis --queue=ai,default,ocr --tries=3 --timeout=600 --sleep=3
+    depends_on:
+      - db
+      - redis
+      - pdf-service
 
   db:
     image: pgvector/pgvector:pg17
