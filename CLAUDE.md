@@ -41,6 +41,7 @@ consulta a tabela de outro módulo diretamente.**
 | `Ai` | Credenciais BYOK, resolução do provedor por tenant, log de uso |
 | `Company` | Empresas do tenant, consulta de CNPJ, porte, CNAEs, QSA |
 | `Edital` | Ingestão, embeddings, agentes, checklist de habilitação |
+| `Pdf` | Cliente do `pdf-service` e DTOs (`PageAnalysis`, `PageInfo`) |
 | `Vault` (Fase 2) | Cofre de certidões e documentos com validade |
 | `Pricing` (Fase 4) | Lotes, itens, planilha e exportação |
 
@@ -112,6 +113,8 @@ app/Modules/Tenancy/
 app/Modules/Ai/
 app/Modules/Company/
 app/Modules/Edital/
+app/Modules/Pdf/
+pdf-service/
 config/tenancy.php
 docs/architecture.md
 docs/roadmap.md

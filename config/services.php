@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Serviço interno em Python para classificação de páginas, tabelas e OCR.
+    'pdf_service' => [
+        'url' => env('PDF_SERVICE_URL', 'http://pdf-service:8001'),
+        'timeout' => (int) env('PDF_SERVICE_TIMEOUT', 120),
+    ],
+
 ];
