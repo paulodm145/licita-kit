@@ -32,5 +32,14 @@ services:
   redis:
     image: redis:7-alpine
 
+  # Processamento de PDF em Python. Só lê o disco privado do Laravel e não
+  # publica porta: o app acessa por http://pdf-service:8001.
+  pdf-service:
+    build: ./pdf-service
+    environment:
+      PDF_ROOT: /data
+    volumes:
+      - ./storage/app/private:/data:ro
+
 volumes:
   pgdata:
