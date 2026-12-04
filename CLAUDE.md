@@ -5,73 +5,94 @@ precisa ser aplicada aos dois arquivos no mesmo commit.
 
 ## Projeto
 
-Aplicação didática em Laravel que recebe um edital em PDF e devolve os documentos de
-habilitação exigidos, acompanhados do trecho e da página de origem. O projeto demonstra
-um pipeline de RAG com Laravel AI SDK, OpenAI, PostgreSQL com pgvector e React.
+licita-kit é um produto para empresas que participam de licitações públicas. A partir do CNPJ,
+ele busca o cadastro da empresa, avalia o porte, lê o edital, monta a lista de documentos de
+habilitação, confere a validade das certidões do cofre e ajuda a montar as planilhas de lote
+com exportação em PDF, XLSX e CSV.
 
-O código acompanha uma série de três artigos publicada no
-[paulorb.dev](https://paulorb.dev). Os artigos não são mantidos neste repositório; a
-documentação técnica local fica em `docs/`.
+Começa como ferramenta interna e foi desenhado para virar SaaS multi-tenant. Cada tenant usa a
+própria chave de IA (BYOK): o produto nunca paga a IA do cliente.
+
+O projeto nasceu do [laravel-rag](https://github.com/paulodm145/laravel-rag), que continua
+congelado como código dos artigos do [paulorb.dev](https://paulorb.dev). As decisões completas
+ficam em [docs/architecture.md](docs/architecture.md) e as fases em [docs/roadmap.md](docs/roadmap.md).
 
 ## Prioridades
 
-1. Correção: evitar perda silenciosa de dados, páginas incorretas, erros de encoding e
-   uso incorreto das APIs do Laravel ou do Laravel AI SDK.
-2. Segurança: validar uploads, limitar tamanho, usar o disco privado, não expor exceções
-   internas e não versionar PDFs, credenciais ou dados processados.
-3. Comportamento do agente: manter as sete regras de
-   `app/Ai/Agents/HabilitationAnalyst.php` compatíveis com o schema.
-4. Clareza didática: preferir código direto e legível a abstrações que escondam o
-   mecanismo estudado.
-5. Consistência: comandos, README, arquivos em `docs/` e implementação devem descrever
-   o mesmo fluxo.
+1. Isolamento entre tenants: nenhum dado, arquivo, cache, job ou chave de IA pode vazar de um
+   tenant para outro. Na dúvida, filtrar por `tenant_id` explicitamente.
+2. Correção: evitar perda silenciosa de dados, páginas incorretas, valores ou datas errados em
+   certidões e planilhas. O usuário toma decisões com base nesses números.
+3. Segurança: validar uploads, limitar tamanho, usar o disco privado, criptografar credenciais,
+   não expor exceções internas e não versionar PDFs, credenciais ou dados processados.
+4. Baixo custo e manutenção simples: preferir o que Laravel, PostgreSQL e Redis já resolvem antes
+   de adicionar serviço ou dependência.
+5. Consistência: comandos, README, `docs/` e implementação descrevem o mesmo fluxo.
 
-## Decisões de arquitetura
+## Arquitetura
 
-- PHP 8.4, Laravel 13 e Laravel AI SDK.
-- OpenAI como provedor; embeddings `text-embedding-3-small` com 1536 dimensões.
-- PostgreSQL 17 com pgvector e índice HNSW.
+Monólito modular em Laravel. Cada módulo fica em `app/Modules/<Nome>` e só se comunica com outro
+por eventos ou pela interface pública (classes em `Actions/` ou `Contracts/`). **Um módulo nunca
+consulta a tabela de outro módulo diretamente.**
+
+| Módulo | Responsabilidade |
+| --- | --- |
+| `Tenancy` | Tenant, identificação pelo usuário logado, autenticação |
+| `Ai` | Credenciais BYOK, resolução do provedor por tenant, log de uso |
+| `Company` | Empresas do tenant, consulta de CNPJ, porte, CNAEs, QSA |
+| `Edital` | Ingestão, embeddings, agentes, checklist de habilitação |
+| `Vault` (Fase 2) | Cofre de certidões e documentos com validade |
+| `Pricing` (Fase 4) | Lotes, itens, planilha e exportação |
+
+Serviços auxiliares: `pdf-service` em Python (FastAPI) para tabelas, OCR e merge de PDF, acessível
+só pela rede interna, sem acesso ao banco.
+
+## Decisões técnicas
+
+- PHP 8.4, Laravel 13, Laravel AI SDK, PostgreSQL 17 com pgvector, Redis.
+- Multi-tenancy com `stancl/tenancy` 3.x em **single database**. O tenant é identificado pelo
+  usuário autenticado (`InitializeTenancyByUser`), não por domínio.
+- Models do tenant usam `BelongsToTenant`; models filhos usam `BelongsToPrimaryModel`.
+- `User` não usa `BelongsToTenant`: o login acontece antes da tenancy existir.
+- BYOK: `ai_credentials.api_key` usa o cast `encrypted`. O provedor é registrado com nome próprio
+  por tenant (`tenant_{id}_{provider}`) e passado em `prompt(provider:)` e `generate(provider:)`.
+  Nunca sobrescrever `ai.providers.openai` em tempo de execução.
+- Embeddings com 1536 dimensões (`vector(1536)`) enquanto houver um único modelo suportado.
 - Extração por `pdftotext -layout`; o form feed identifica as páginas.
-- Pedaços de aproximadamente 1200 caracteres com 200 de sobreposição.
-- Embeddings em lotes de 32, timeout de 120 segundos, cache e três tentativas.
-- Busca vetorial pura, sempre limitada ao documento escolhido.
-- Agente com `SimilaritySearch`, saída estruturada e timeout de 180 segundos.
-- React montado pelo Vite em um Blade, sem Inertia.
-- Requisições Axios concentradas em hooks próprios.
-- PDF gerado no navegador com `jspdf`, instalado somente na etapa de interface.
+- Trabalho pesado (ingestão, OCR, análise, exportação) roda em fila Redis, com filas separadas.
+- React montado pelo Vite em um Blade, sem Inertia. Requisições Axios em hooks próprios.
 - CSS escrito à mão, sem framework visual.
-- Ingestão síncrona para manter o pipeline visível.
+- Hospedagem em VPS com Docker Compose.
 
 ## Convenções
 
 - Nomes de arquivos, classes, funções e variáveis em inglês.
 - Comentários e mensagens ao usuário em português.
 - Endpoints paginados usam `skip` e `take`, não `page`.
-- Migrations usam o Blueprint quando houver método equivalente. SQL cru fica restrito ao
-  que o Blueprint não cobre, como a coluna gerada `tsvector`.
-- Caminhos do disco local são obtidos com `Storage::disk('local')->path()`.
+- Índices únicos de tabelas do tenant incluem `tenant_id`, por exemplo `unique(['tenant_id', 'cnpj'])`.
+- Regras `unique` e `exists` de validação recebem o filtro de `tenant_id` explicitamente.
+- Consultas com `DB::` ou SQL cru filtram `tenant_id` à mão: o escopo global só vale para Eloquent.
+- Arquivos do tenant ficam em `tenants/{tenant_id}/...` no disco privado. Caminhos absolutos são
+  obtidos com `Storage::disk('local')->path()`.
+- Migrations usam o Blueprint quando houver método equivalente. SQL cru só para o que o Blueprint
+  não cobre, como a coluna gerada `tsvector`.
 - O campo `embedding` permanece em `$hidden` no `DocumentChunk`.
-- Não usar o atributo `Temperature` no agente.
-- Evitar dependências novas quando Laravel, PostgreSQL ou APIs do navegador já resolverem
-  o problema de forma clara.
+- Não usar o atributo `Temperature` nos agentes.
+- Evitar dependências novas quando Laravel, PostgreSQL ou APIs do navegador resolverem bem.
 
 ## Commits e Git
 
-- Todo commit deve ser **semântico**, seguindo Conventional Commits:
-  `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:` ou `build:`.
-- Todo commit deve ser **atômico**: uma única mudança coerente, fácil de revisar e
-  reverter. Não misturar correções independentes, documentação sem relação ou formatação
-  ampla no mesmo commit.
-- A mensagem deve ser curta, no imperativo e explicar o resultado, por exemplo:
-  `fix: scope vector search to current document`.
-- Antes de commitar, revisar `git diff --staged` e confirmar que não há `.env`, PDFs,
-  uploads, logs, dependências instaladas ou artefatos de build.
+- Todo commit é **semântico** (Conventional Commits): `feat:`, `fix:`, `docs:`, `refactor:`,
+  `test:`, `chore:` ou `build:`.
+- Todo commit é **atômico**: uma mudança coerente, fácil de revisar e reverter.
+- Mensagem curta, no imperativo, explicando o resultado. Exemplo:
+  `feat: scope documents to the current tenant`.
+- Antes de commitar, revisar `git diff --staged` e confirmar que não há `.env`, PDFs, uploads,
+  logs, dependências instaladas ou artefatos de build.
 - Não reescrever histórico compartilhado nem usar push forçado sem autorização explícita.
-- Pull requests devem explicar objetivo, mudanças e validações executadas.
+- Pull requests explicam objetivo, mudanças e validações executadas.
 
 ## Verificação
-
-Tudo roda em Docker:
 
 ```bash
 docker compose exec app php artisan test
@@ -79,31 +100,20 @@ docker compose exec app vendor/bin/pint --test
 docker compose exec app npm run build
 ```
 
-Comandos que chamam a OpenAI custam dinheiro. Não executar ingestão ou agente apenas para
-validar uma alteração que possa ser conferida localmente.
+Os testes rodam em PostgreSQL (banco `licita_test`), porque dependem de pgvector e do escopo de
+tenancy. Todo recurso novo com dados do tenant ganha um caso no teste de isolamento.
 
-## Fora do escopo
-
-Não apresentar como defeito conhecido:
-
-- ausência de fila, autenticação, rate limiting, cache de resposta ou multiusuário;
-- busca híbrida, corte por cláusula, limpeza de cabeçalho e rodapé;
-- deduplicação, reranqueamento, OCR e avaliação automatizada de recall;
-- troca de SDK, banco, provedor ou arquitetura do front-end.
-
-Esses itens foram omitidos deliberadamente para preservar o caráter introdutório.
+Chamadas reais à IA custam dinheiro do tenant. Nos testes, usar os fakes do Laravel AI SDK.
 
 ## Arquivos principais
 
 ```text
-app/Ai/Agents/HabilitationAnalyst.php
-app/Services/EditalIngestor.php
-app/Http/Controllers/EditalController.php
-app/Console/Commands/
-app/Models/Document.php
-app/Models/DocumentChunk.php
-resources/js/
-resources/css/app.css
-resources/views/app.blade.php
-docs/
+app/Modules/Tenancy/
+app/Modules/Ai/
+app/Modules/Company/
+app/Modules/Edital/
+config/tenancy.php
+docs/architecture.md
+docs/roadmap.md
+tests/Feature/
 ```

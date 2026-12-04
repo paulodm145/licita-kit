@@ -3,7 +3,7 @@
 Lista levantada manualmente no Pregão Eletrônico 006/2026 de Vargem Bonita/SC, a partir
 do Anexo II e do corpo do edital.
 
-Serve para medir o recall do sistema na Parte 3 e fechar a série com um número real em
+Serve para medir o recall da análise de habilitação com um número real em
 vez de "funcionou bem". **Não alterar este arquivo para fazer o sistema parecer melhor.**
 Se o sistema encontrar uma exigência legítima que não está aqui, o gabarito é que estava
 incompleto: corrija com a citação da cláusula que comprova.
