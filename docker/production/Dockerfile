@@ -8,7 +8,10 @@
 FROM composer:2 AS vendor
 WORKDIR /var/www
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader --prefer-dist
+# A imagem do Composer não tem as extensões do app (intl, pgsql, redis). Elas são
+# conferidas na imagem final, que é a que roda.
+RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader --prefer-dist \
+        --ignore-platform-req='ext-*'
 
 # ---------------------------------------------------------------- assets
 FROM node:22-bookworm-slim AS assets
@@ -46,7 +49,8 @@ COPY --from=vendor /var/www/vendor ./vendor
 COPY . .
 COPY --from=assets /var/www/public/build ./public/build
 
-RUN composer dump-autoload --no-dev --optimize --classmap-authoritative \
+RUN composer check-platform-reqs --no-dev \
+    && composer dump-autoload --no-dev --optimize --classmap-authoritative \
     && mkdir -p storage/app/private storage/framework/cache storage/framework/sessions \
         storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
