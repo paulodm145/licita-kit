@@ -30,22 +30,28 @@ Fases do projeto: [docs/roadmap.md](docs/roadmap.md).
 
 ## Ambiente de desenvolvimento
 
+Pré-requisito: Docker com o plugin Docker Compose.
+
 ```bash
 git clone git@github.com:paulodm145/licita-kit.git
 cd licita-kit
-cp .env.example .env
-
-docker compose build
-docker compose run --rm app composer install
-docker compose run --rm app npm ci
-docker compose up -d
-
-docker compose exec app php artisan key:generate
-docker compose exec app php artisan migrate
-docker compose exec app npm run dev -- --host 0.0.0.0
+./scripts/setup.sh
 ```
 
-Aplicação em [http://localhost:8000](http://localhost:8000).
+O script cria o `.env`, constrói as imagens, sobe PostgreSQL e Redis, garante o banco
+`licita_test`, instala as dependências, gera a `APP_KEY`, roda as migrations e sobe todos os
+serviços. Pode ser executado de novo sem problema.
+
+| Opção | Efeito |
+| --- | --- |
+| `--update-deps` | Fixa a plataforma do Composer em PHP 8.3 e roda `composer update` |
+| `--test` | Roda os testes e o Pint no final |
+
+Aplicação em [http://localhost:8000](http://localhost:8000). Para o Vite com recarga automática:
+
+```bash
+docker compose exec app npm run dev -- --host 0.0.0.0
+```
 
 A chave de IA não fica no `.env`: cada tenant cadastra a sua dentro do sistema.
 
