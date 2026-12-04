@@ -15,8 +15,8 @@ services:
   db:
     image: pgvector/pgvector:pg17
     environment:
-      POSTGRES_DB: edital
-      POSTGRES_USER: edital
+      POSTGRES_DB: licita
+      POSTGRES_USER: licita
       POSTGRES_PASSWORD: secret
     # 5434 no host porque a 5432 já está ocupada por outro Postgres.
     # Dentro da rede do compose a porta continua sendo 5432, que é o que
@@ -26,6 +26,8 @@ services:
       - "5434:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Cria o banco licita_test na primeira inicialização do volume.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
 
   redis:
     image: redis:7-alpine
