@@ -1,0 +1,31 @@
+# DOMAIN vem do .env. Com um domínio real, o Caddy emite e renova o certificado
+# HTTPS sozinho. Com "localhost" ou ":80", serve sem TLS (útil para testar).
+{$DOMAIN} {
+	root * /var/www/public
+
+	encode zstd gzip
+
+	# Um pouco acima do limite de upload do PHP.
+	request_body {
+		max_size 30MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	@assets path /build/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	php_fastcgi app:9000
+	file_server
+
+	log {
+		output stdout
+		format console
+	}
+}
