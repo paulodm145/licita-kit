@@ -55,6 +55,10 @@ docker compose exec app npm run dev -- --host 0.0.0.0
 
 A chave de IA não fica no `.env`: cada tenant cadastra a sua dentro do sistema.
 
+## Produção
+
+Deploy em VPS com Docker pelo `deploy.sh`. Passo a passo em [docs/deploy.md](docs/deploy.md).
+
 ## Testes
 
 ```bash

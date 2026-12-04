@@ -2,16 +2,16 @@
 
 ## Fase 0: fundação
 
-- [ ] Monólito modular em `app/Modules`
+- [x] Monólito modular em `app/Modules`
 - [ ] Tenancy single database com identificação pelo usuário
 - [ ] Login por sessão
 - [ ] Credenciais de IA por tenant (BYOK) e log de uso
 - [ ] Esquema de empresas (companies, CNAEs, QSA, snapshots)
 - [ ] Editais escopados por tenant e por empresa
 - [ ] Testes em PostgreSQL com teste de isolamento entre tenants
-- [ ] Fila com worker no Compose
-- [ ] `pdf-service` com endpoint `/pages` (classificação de página)
-- [ ] Compose e Dockerfile de produção
+- [x] Fila com worker no Compose
+- [x] `pdf-service` com endpoint `/pages` (classificação de página)
+- [x] Compose e Dockerfile de produção, com `deploy.sh`
 
 ## Fase 1: empresa
 
