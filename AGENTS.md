@@ -50,7 +50,7 @@ só pela rede interna, sem acesso ao banco.
 
 ## Decisões técnicas
 
-- PHP 8.4, Laravel 13, Laravel AI SDK, PostgreSQL 17 com pgvector, Redis.
+- PHP 8.3, Laravel 13, Laravel AI SDK, PostgreSQL 17 com pgvector, Redis.
 - Multi-tenancy com `stancl/tenancy` 3.x em **single database**. O tenant é identificado pelo
   usuário autenticado (`InitializeTenancyByUser`), não por domínio.
 - Models do tenant usam `BelongsToTenant`; models filhos usam `BelongsToPrimaryModel`.
