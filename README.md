@@ -6,7 +6,10 @@ Ferramenta para empresas que participam de licitações públicas: do CNPJ à pr
 - lê o edital e monta a lista de documentos de habilitação, com trecho e página de origem;
 - confere a validade das certidões guardadas no cofre na data da sessão;
 - extrai lotes e itens e ajuda a montar a planilha da proposta;
-- exporta proposta e pacote de habilitação em PDF, XLSX e CSV.
+- exporta proposta e pacote de habilitação em PDF, XLSX e CSV;
+- vigia o PNCP com buscas programadas e avisa de editais novos por e-mail, Telegram ou push;
+- calcula a faixa de lance segura e os prazos de impugnação e recurso em dias úteis;
+- aponta os pontos de atenção do edital, com o trecho, o item e a página conferidos no texto.
 
 Multi-tenant e BYOK: cada cliente usa a própria chave de IA.
 
@@ -54,6 +57,31 @@ docker compose exec app npm run dev -- --host 0.0.0.0
 ```
 
 A chave de IA não fica no `.env`: cada tenant cadastra a sua dentro do sistema.
+
+## Primeiros passos
+
+Depois do `./setup.sh`, dentro do container (`docker compose exec app ...`):
+
+```bash
+# Organização e primeiro usuário (mostra uma senha temporária)
+php artisan tenant:create "PRB Eventos" voce@exemplo.com
+
+# Chave de IA da organização (pedida sem eco no terminal)
+php artisan ai:set-key --user=voce@exemplo.com
+
+# Alertas no celular: push pelo app ntfy (ou telegram, ou mail)
+php artisan notify:link voce@exemplo.com ntfy
+php artisan notify:test voce@exemplo.com
+
+# Busca de editais: arbitragem no ES, às 8h e às 14h em dias úteis
+php artisan radar:add voce@exemplo.com "Arbitragem ES" \
+  --keyword=arbitragem --keyword="árbitros" --uf=ES --schedule="0 8,14 * * 1-5"
+php artisan radar:run 1
+```
+
+Endpoints JSON (com login): `/radar/searches`, `/radar/matches`, `/notification-routes`,
+`/ai-credentials`, `/insight/bid-range`, `/insight/deadlines` e
+`/insight/editais/{id}/risk-analysis`.
 
 ## Produção
 

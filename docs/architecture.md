@@ -27,13 +27,16 @@ Ajudar uma empresa a participar de licitações sem se perder na documentação:
 
 ```text
 app/Modules/
-├── Tenancy/   tenant, usuário, login, InitializeTenancyByUser
-├── Ai/        credenciais BYOK, TenantAiProvider, log de uso
-├── Company/   empresas, CNAEs, QSA, snapshots de CNPJ
-├── Edital/    ingestão, embeddings, agentes, checklist
-├── Vault/     (Fase 2) cofre de certidões
-├── Pricing/   (Fase 4) lotes, itens, planilha, exportação
-└── Insight/   (Fase 5) faixa de lance, exequibilidade, pontos de atenção, recursos
+├── Tenancy/        tenant, login, CurrentTenant, BelongsToTenant, fila por tenant
+├── Ai/             credenciais BYOK, TenantAi
+├── Notifications/  rotas de alerta, canais e-mail, Telegram e ntfy
+├── Radar/          buscas salvas no PNCP, agenda cron, alertas
+├── Edital/         ingestão, item e página por trecho, agentes, EditalCatalog
+├── Insight/        faixa de lance, prazos, pontos de atenção verificados
+├── Pdf/            cliente do pdf-service
+├── Company/        (Fase 1) empresas, CNAEs, QSA, snapshots de CNPJ
+├── Vault/          (Fase 2) cofre de certidões
+└── Pricing/        (Fase 4) lotes, itens, planilha, exportação
 ```
 
 Regras:
@@ -76,6 +79,41 @@ Regras:
   Para editais (documentos públicos) isso é aceitável e economiza a chave do cliente. Documentos
   privados do cofre geram embeddings **sem** `->cache()`.
 - Enquanto a coluna for `vector(1536)`, só são aceitos modelos de embedding com 1536 dimensões.
+
+## Notificações
+
+- Cada usuário cadastra rotas (`notification_routes`): e-mail da conta, Telegram ou ntfy.
+- Sem rota cadastrada, o alerta vai para o e-mail da conta.
+- Alertas estendem `AlertNotification`: o conteúdo é escrito uma vez (`AlertContent`) e cada canal
+  formata o seu. Todos vão para a fila.
+- **Telegram:** um bot da plataforma. O vínculo usa deep link com código de uso único (24 h) e o
+  webhook `POST /webhooks/telegram`, autenticado pelo cabeçalho secreto do Telegram.
+- **ntfy (push):** tópico aleatório por usuário, que funciona como senha no ntfy.sh. Sem conta e
+  sem dependência nova; dá para hospedar o próprio servidor ntfy depois.
+
+## Radar de editais
+
+- Fonte: API pública de consultas do PNCP (`/v1/contratacoes/proposta`), que exige a modalidade e
+  não tem busca por texto nem filtro de valor.
+- Por isso a busca salva consulta modalidade × local (município, UF ou Brasil) e filtra no código:
+  palavras-chave (basta uma), exclusões, faixa de valor e município. Comparação sem acento.
+  Edital com orçamento sigiloso passa no filtro de valor, para o usuário decidir.
+- Agenda por expressão cron no horário de Brasília, com intervalo mínimo de 60 minutos para não
+  sobrecarregar a API pública.
+- `radar:dispatch-due` (a cada 5 minutos pelo agendador) enfileira as buscas vencidas, cada uma no
+  seu tenant. Cada edital é avisado uma vez por busca.
+
+## Insight
+
+- Calculadoras sem IA: faixa de lance (50% do valor orçado para bens e serviços, IN 73/2022;
+  75% para engenharia, art. 59, § 4º; o percentual do edital prevalece) e prazos em dias úteis
+  (art. 164, art. 165 e art. 183), com feriados nacionais, Sexta-feira Santa e feriados locais
+  informados pelo usuário.
+- Pontos de atenção: o agente `EditalRiskAnalyst` varre o edital e cada ponto passa pelo
+  `CitationVerifier`, que confere o trecho literal no texto, corrige a página e calcula o item.
+  Pontos sem prova são descartados e contados em `discarded_count`.
+- A ingestão guarda o item (`clause`) de cada trecho, herdando o item anterior quando o texto
+  continua na página seguinte.
 
 ## Empresas
 

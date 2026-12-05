@@ -37,14 +37,16 @@ consulta a tabela de outro módulo diretamente.**
 
 | Módulo | Responsabilidade |
 | --- | --- |
-| `Tenancy` | Tenant, identificação pelo usuário logado, autenticação |
-| `Ai` | Credenciais BYOK, resolução do provedor por tenant, log de uso |
-| `Company` | Empresas do tenant, consulta de CNPJ, porte, CNAEs, QSA |
-| `Edital` | Ingestão, embeddings, agentes, checklist de habilitação |
+| `Tenancy` | Tenant, login, identificação pelo usuário, escopo e fila por tenant |
+| `Ai` | Credenciais BYOK e `TenantAi` (provedor e embeddings com a chave do tenant) |
+| `Notifications` | Rotas de alerta por usuário e canais e-mail, Telegram e ntfy |
+| `Radar` | Buscas salvas no PNCP com filtros e agenda cron, alertas de editais novos |
+| `Edital` | Ingestão, item e página de cada trecho, agentes, `EditalCatalog` (interface pública) |
+| `Insight` | Faixa de lance, prazos em dias úteis, pontos de atenção com citação verificada |
 | `Pdf` | Cliente do `pdf-service` e DTOs (`PageAnalysis`, `PageInfo`) |
+| `Company` (Fase 1) | Empresas do tenant, consulta de CNPJ, porte, CNAEs, QSA |
 | `Vault` (Fase 2) | Cofre de certidões e documentos com validade |
 | `Pricing` (Fase 4) | Lotes, itens, planilha e exportação |
-| `Insight` (Fase 5) | Faixa de lance, exequibilidade, pontos de atenção e recursos |
 
 Serviços auxiliares: `pdf-service` em Python (FastAPI) para tabelas, OCR e merge de PDF, acessível
 só pela rede interna, sem acesso ao banco.
@@ -61,9 +63,14 @@ só pela rede interna, sem acesso ao banco.
 - Jobs carregam o tenant de quem os despachou e rodam nesse tenant. Dentro de `run()`, despache
   com um bloco `function () { ... }`, não arrow fn: `PendingDispatch` só enfileira no destrutor.
 - `User` não usa `BelongsToTenant`: o login acontece antes do tenant ser definido.
-- BYOK: `ai_credentials.api_key` usa o cast `encrypted`. O provedor é registrado com nome próprio
-  por tenant (`tenant_{id}_{provider}`) e passado em `prompt(provider:)` e `generate(provider:)`.
-  Nunca sobrescrever `ai.providers.openai` em tempo de execução.
+- BYOK: `ai_credentials.api_key` usa o cast `encrypted`. Toda chamada de IA passa por `TenantAi`:
+  `provider()` em `prompt(provider:)` e `embed()` para embeddings. Nunca usar o provedor padrão
+  da aplicação, `SimilaritySearch::usingModel()` nem `whereVectorSimilarTo()` com string, porque
+  eles geram embeddings sem a chave do tenant. Nunca sobrescrever `ai.providers.openai`.
+- Toda dica gerada por IA para o usuário passa pelo `CitationVerifier`: trecho literal conferido
+  no texto do edital, com página e item calculados pelo código. O que não confere é descartado.
+- Números com consequência (faixas de lance, prazos, limites) são calculados por código, nunca
+  pela IA.
 - Embeddings com 1536 dimensões (`vector(1536)`) enquanto houver um único modelo suportado.
 - Extração por `pdftotext -layout`; o form feed identifica as páginas.
 - Trabalho pesado (ingestão, OCR, análise, exportação) roda em fila Redis, com filas separadas.
@@ -86,6 +93,10 @@ só pela rede interna, sem acesso ao banco.
 - O campo `embedding` permanece em `$hidden` no `DocumentChunk`.
 - Não usar o atributo `Temperature` nos agentes.
 - Evitar dependências novas quando Laravel, PostgreSQL ou APIs do navegador resolverem bem.
+- O código roda em PHP 8.3: nada de sintaxe 8.4, como `new Classe()->metodo()` sem parênteses ou
+  property hooks. Rode `php -l` ou o Pint antes de commitar.
+- Integrações externas (PNCP, Telegram, ntfy) usam o client HTTP do Laravel, com `Http::fake()`
+  nos testes. Nenhum teste chama serviço real.
 
 ## Commits e Git
 
@@ -117,8 +128,10 @@ Chamadas reais à IA custam dinheiro do tenant. Nos testes, usar os fakes do Lar
 ```text
 app/Modules/Tenancy/
 app/Modules/Ai/
-app/Modules/Company/
+app/Modules/Notifications/
+app/Modules/Radar/
 app/Modules/Edital/
+app/Modules/Insight/
 app/Modules/Pdf/
 pdf-service/
 docs/architecture.md

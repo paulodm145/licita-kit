@@ -15,6 +15,14 @@
 - [x] `pdf-service` com endpoint `/pages` (classificação de página)
 - [x] Compose e Dockerfile de produção, com `deploy.sh`
 
+## Radar e alertas (antecipado)
+
+- [x] Notificações por e-mail, Telegram e push (ntfy)
+- [x] Buscas salvas no PNCP com filtros e agenda cron
+- [x] Alerta de editais novos
+- [ ] Tela do radar e das notificações no front-end
+- [ ] Importar o PDF do edital direto do PNCP para análise
+
 ## Fase 1: empresa
 
 - [ ] Consulta de CNPJ (BrasilAPI com fallback) e snapshot
@@ -49,15 +57,16 @@
 
 Especificação em [docs/specs/insight.md](specs/insight.md).
 
-- [ ] Faixa de lance (verde, amarela, vermelha) a partir do custo e do critério do edital
+- [x] Faixa de lance (verde, amarela, vermelha) a partir do custo e do critério do edital
 - [ ] Kit de exequibilidade pronto antes da sessão
-- [ ] Varredura profunda do edital com item, página e trecho verificados
-- [ ] Registro de lances da ata, sugestão de recurso e controle de prazos
+- [x] Varredura profunda do edital com item, página e trecho verificados
+- [x] Calculadora de prazos (impugnação, recurso, contrarrazões) em dias úteis
+- [ ] Registro de lances da ata e sugestão de recurso
+- [ ] Telas do Insight no front-end
 - [ ] Histórico de preços homologados no PNCP
 
 ## Fase 6: comercial
 
-- [ ] Notificações por WhatsApp e e-mail
-- [ ] Sincronização com o PNCP e histórico de preços
+- [ ] Notificações por WhatsApp
 - [ ] Declarações padrão preenchidas
 - [ ] API pública com webhooks

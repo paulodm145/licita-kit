@@ -67,6 +67,25 @@ O comando faz `git pull --ff-only`, reconstrói as imagens, roda as migrations, 
 containers e confere `https://DOMAIN/up`. Para reconstruir sem puxar código, use
 `./deploy.sh deploy --no-pull`.
 
+## Alertas (Telegram, push e e-mail)
+
+**Push pelo ntfy:** não precisa configurar nada. Cada usuário roda (ou faz pela tela, quando
+existir) `./deploy.sh artisan notify:link email ntfy`, instala o app **ntfy** no celular e assina o
+tópico mostrado. Para usar um servidor ntfy próprio, ajuste `NTFY_URL` (e `NTFY_TOKEN`).
+
+**Telegram:**
+
+1. No Telegram, fale com o **@BotFather**, crie o bot e copie o token.
+2. No `.env`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` (sem @) e `TELEGRAM_WEBHOOK_SECRET`
+   (qualquer texto aleatório, por exemplo `openssl rand -hex 24`).
+3. `./deploy.sh deploy --no-pull` e depois `./deploy.sh artisan telegram:set-webhook`.
+4. Cada usuário roda `notify:link email telegram`, abre o link no celular e toca em **Iniciar**.
+
+**E-mail:** troque `MAIL_MAILER=log` por um SMTP (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
+`MAIL_PASSWORD`). Enquanto estiver em `log`, os e-mails só aparecem nos logs.
+
+O agendador (`scheduler`) roda o radar a cada 5 minutos; cada busca respeita a própria agenda.
+
 ## Backup e restauração
 
 ```bash
