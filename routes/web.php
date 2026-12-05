@@ -2,6 +2,7 @@
 
 use App\Modules\Ai\Http\Controllers\AiCredentialController;
 use App\Modules\Edital\Http\Controllers\EditalController;
+use App\Modules\Insight\Http\Controllers\BiddingToolsController;
 use App\Modules\Notifications\Http\Controllers\NotificationRouteController;
 use App\Modules\Notifications\Http\Controllers\TelegramWebhookController;
 use App\Modules\Radar\Http\Controllers\RadarMatchController;
@@ -27,6 +28,12 @@ Route::middleware(['auth', 'tenant'])->prefix('ai-credentials')->name('ai-creden
     Route::get('/', [AiCredentialController::class, 'index'])->name('index');
     Route::put('{provider}', [AiCredentialController::class, 'update'])->name('update');
     Route::delete('{provider}', [AiCredentialController::class, 'destroy'])->name('destroy');
+});
+
+// Insight: calculadoras e análise estratégica do edital.
+Route::middleware(['auth', 'tenant'])->prefix('insight')->name('insight.')->group(function () {
+    Route::post('bid-range', [BiddingToolsController::class, 'bidRange'])->name('bid-range');
+    Route::post('deadlines', [BiddingToolsController::class, 'deadlines'])->name('deadlines');
 });
 
 // Alertas: canais do usuário logado.
