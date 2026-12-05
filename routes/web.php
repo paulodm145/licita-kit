@@ -3,11 +3,20 @@
 use App\Modules\Edital\Http\Controllers\EditalController;
 use App\Modules\Notifications\Http\Controllers\NotificationRouteController;
 use App\Modules\Notifications\Http\Controllers\TelegramWebhookController;
+use App\Modules\Tenancy\Http\Controllers\SessionController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'app');
+Route::middleware('guest')->group(function () {
+    Route::get('login', [SessionController::class, 'create'])->name('login');
+    Route::post('login', [SessionController::class, 'store'])->middleware('throttle:5,1');
+});
+
+Route::post('logout', [SessionController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::view('/', 'app')->middleware(['auth', 'tenant']);
 
 Route::post('/editais/analyze', [EditalController::class, 'analyze'])
+    ->middleware(['auth', 'tenant'])
     ->name('editais.analyze');
 
 // Alertas: canais do usuário logado.
