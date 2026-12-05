@@ -26,6 +26,17 @@ services:
       - redis
       - pdf-service
 
+  # Agendador do Laravel (radar de editais e alertas).
+  scheduler:
+    build: ./docker/php
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    command: php artisan schedule:work
+    depends_on:
+      - db
+      - redis
+
   db:
     image: pgvector/pgvector:pg17
     environment:

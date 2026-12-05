@@ -5,6 +5,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,6 +24,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant' => InitializeTenancyByUser::class,
         ]);
+
+        // O tenant precisa existir antes do route model binding, senão o escopo
+        // fail-closed esconde o registro e toda rota com {model} vira 404.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: InitializeTenancyByUser::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

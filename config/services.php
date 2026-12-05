@@ -54,4 +54,9 @@ return [
         'token' => env('NTFY_TOKEN'),
     ],
 
+    // API pública de consultas do Portal Nacional de Contratações Públicas.
+    'pncp' => [
+        'url' => env('PNCP_URL', 'https://pncp.gov.br/api/consulta'),
+    ],
+
 ];

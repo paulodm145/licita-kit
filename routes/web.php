@@ -3,6 +3,8 @@
 use App\Modules\Edital\Http\Controllers\EditalController;
 use App\Modules\Notifications\Http\Controllers\NotificationRouteController;
 use App\Modules\Notifications\Http\Controllers\TelegramWebhookController;
+use App\Modules\Radar\Http\Controllers\RadarMatchController;
+use App\Modules\Radar\Http\Controllers\RadarSearchController;
 use App\Modules\Tenancy\Http\Controllers\SessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +27,14 @@ Route::middleware(['auth', 'tenant'])->prefix('notification-routes')->name('noti
     Route::post('test', [NotificationRouteController::class, 'test'])->name('test');
     Route::post('{channel}', [NotificationRouteController::class, 'store'])->name('store');
     Route::delete('{channel}', [NotificationRouteController::class, 'destroy'])->name('destroy');
+});
+
+// Radar de editais (PNCP).
+Route::middleware(['auth', 'tenant'])->prefix('radar')->name('radar.')->group(function () {
+    Route::get('matches', [RadarMatchController::class, 'index'])->name('matches.index');
+    Route::post('matches/{match}/seen', [RadarMatchController::class, 'markSeen'])->name('matches.seen');
+    Route::post('searches/{search}/run', [RadarSearchController::class, 'run'])->name('searches.run');
+    Route::apiResource('searches', RadarSearchController::class);
 });
 
 Route::post('webhooks/telegram', TelegramWebhookController::class)->name('webhooks.telegram');
