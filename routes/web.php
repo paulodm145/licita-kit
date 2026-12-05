@@ -3,6 +3,7 @@
 use App\Modules\Ai\Http\Controllers\AiCredentialController;
 use App\Modules\Edital\Http\Controllers\EditalController;
 use App\Modules\Insight\Http\Controllers\BiddingToolsController;
+use App\Modules\Insight\Http\Controllers\RiskAnalysisController;
 use App\Modules\Notifications\Http\Controllers\NotificationRouteController;
 use App\Modules\Notifications\Http\Controllers\TelegramWebhookController;
 use App\Modules\Radar\Http\Controllers\RadarMatchController;
@@ -34,6 +35,10 @@ Route::middleware(['auth', 'tenant'])->prefix('ai-credentials')->name('ai-creden
 Route::middleware(['auth', 'tenant'])->prefix('insight')->name('insight.')->group(function () {
     Route::post('bid-range', [BiddingToolsController::class, 'bidRange'])->name('bid-range');
     Route::post('deadlines', [BiddingToolsController::class, 'deadlines'])->name('deadlines');
+    Route::post('editais/{document}/risk-analysis', [RiskAnalysisController::class, 'store'])
+        ->whereNumber('document')->name('risk-analysis.store');
+    Route::get('editais/{document}/risk-analysis', [RiskAnalysisController::class, 'show'])
+        ->whereNumber('document')->name('risk-analysis.show');
 });
 
 // Alertas: canais do usuário logado.
