@@ -3,16 +3,24 @@
 namespace App\Modules\Edital\Console;
 
 use App\Modules\Edital\Services\EditalIngestor;
+use App\Modules\Tenancy\Console\Concerns\RunsInUserTenant;
 use Illuminate\Console\Command;
 use Throwable;
 
 class IngestEdital extends Command
 {
-    protected $signature = 'edital:ingest {path}';
+    use RunsInUserTenant;
+
+    protected $signature = 'edital:ingest {path} {--user= : E-mail do dono do edital}';
 
     protected $description = 'Extract, chunk and embed a PDF into the database';
 
     public function handle(EditalIngestor $ingestor): int
+    {
+        return $this->runInUserTenant(fn () => $this->handleInTenant($ingestor));
+    }
+
+    private function handleInTenant(EditalIngestor $ingestor): int
     {
         $path = $this->argument('path');
 

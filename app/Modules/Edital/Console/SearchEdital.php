@@ -4,15 +4,23 @@ namespace App\Modules\Edital\Console;
 
 use App\Modules\Edital\Models\Document;
 use App\Modules\Edital\Models\DocumentChunk;
+use App\Modules\Tenancy\Console\Concerns\RunsInUserTenant;
 use Illuminate\Console\Command;
 
 class SearchEdital extends Command
 {
-    protected $signature = 'edital:search {query} {document?} {--limit=5}';
+    use RunsInUserTenant;
+
+    protected $signature = 'edital:search {query} {document?} {--limit=5} {--user= : E-mail do dono do edital}';
 
     protected $description = 'Search the ingested chunks by similarity';
 
     public function handle(): int
+    {
+        return $this->runInUserTenant(fn () => $this->handleInTenant());
+    }
+
+    private function handleInTenant(): int
     {
         $query = $this->argument('query');
         $document = $this->argument('document')

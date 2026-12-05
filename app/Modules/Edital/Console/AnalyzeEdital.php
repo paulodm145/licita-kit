@@ -4,15 +4,23 @@ namespace App\Modules\Edital\Console;
 
 use App\Modules\Edital\Ai\Agents\HabilitationAnalyst;
 use App\Modules\Edital\Models\Document;
+use App\Modules\Tenancy\Console\Concerns\RunsInUserTenant;
 use Illuminate\Console\Command;
 
 class AnalyzeEdital extends Command
 {
-    protected $signature = 'edital:analyze {document?}';
+    use RunsInUserTenant;
+
+    protected $signature = 'edital:analyze {document?} {--user= : E-mail do dono do edital}';
 
     protected $description = 'Ask the agent for the habilitation checklist of an ingested document';
 
     public function handle(): int
+    {
+        return $this->runInUserTenant(fn () => $this->handleInTenant());
+    }
+
+    private function handleInTenant(): int
     {
         $document = $this->argument('document')
             ? Document::query()->where('status', 'ready')->findOrFail($this->argument('document'))

@@ -2,12 +2,15 @@
 
 namespace App\Modules\Edital\Models;
 
+use App\Modules\Tenancy\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Casts\AsVector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DocumentChunk extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
         'document_id',
         'source',

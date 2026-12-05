@@ -5,6 +5,7 @@ namespace App\Modules\Edital\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Edital\Ai\Agents\HabilitationAnalyst;
 use App\Modules\Edital\Services\EditalIngestor;
+use App\Modules\Tenancy\CurrentTenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -13,7 +14,10 @@ use Throwable;
 
 class EditalController extends Controller
 {
-    public function __construct(private EditalIngestor $ingestor) {}
+    public function __construct(
+        private EditalIngestor $ingestor,
+        private CurrentTenant $currentTenant,
+    ) {}
 
     /**
      * Recebe o PDF, indexa e devolve a lista de documentos de habilitação.
@@ -29,7 +33,7 @@ class EditalController extends Controller
         ]);
 
         $file = $validated['edital'];
-        $path = $file->store('editais', 'local');
+        $path = $file->store('tenants/'.$this->currentTenant->id().'/editais', 'local');
 
         // O caminho absoluto vem do próprio disco. A partir do Laravel 11 a raiz
         // do disco local é storage/app/private, e não storage/app, então montar
