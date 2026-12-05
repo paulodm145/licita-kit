@@ -18,7 +18,7 @@ Multi-tenant e BYOK: cada cliente usa a própria chave de IA.
 | Camada | Tecnologia |
 | --- | --- |
 | Backend | PHP 8.3, Laravel 13, Laravel AI SDK |
-| Multi-tenancy | stancl/tenancy 3.x, single database |
+| Multi-tenancy | Camada própria, single database |
 | Banco | PostgreSQL 17 com pgvector |
 | Fila e cache | Redis |
 | PDF | Poppler (`pdftotext`) e `pdf-service` em Python |

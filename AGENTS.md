@@ -52,10 +52,15 @@ só pela rede interna, sem acesso ao banco.
 ## Decisões técnicas
 
 - PHP 8.3, Laravel 13, Laravel AI SDK, PostgreSQL 17 com pgvector, Redis.
-- Multi-tenancy com `stancl/tenancy` 3.x em **single database**. O tenant é identificado pelo
-  usuário autenticado (`InitializeTenancyByUser`), não por domínio.
-- Models do tenant usam `BelongsToTenant`; models filhos usam `BelongsToPrimaryModel`.
-- `User` não usa `BelongsToTenant`: o login acontece antes da tenancy existir.
+- Multi-tenancy próprio em **single database**, no módulo `Tenancy`. O tenant é identificado pelo
+  usuário autenticado (middleware `tenant`, depois do `auth`), não por domínio.
+- Toda tabela do tenant tem `tenant_id` e o model usa o trait `BelongsToTenant`. Sem tenant ativo,
+  consultas não devolvem nada e gravações lançam `MissingTenantException` (fail-closed).
+- Fora de requisições (comandos, agendador), use `CurrentTenant::run($tenant, ...)`. Comandos de
+  sistema que precisam de todos os tenants removem o escopo com `withoutGlobalScope(TenantScope::class)`.
+- Jobs carregam o tenant de quem os despachou e rodam nesse tenant. Dentro de `run()`, despache
+  com um bloco `function () { ... }`, não arrow fn: `PendingDispatch` só enfileira no destrutor.
+- `User` não usa `BelongsToTenant`: o login acontece antes do tenant ser definido.
 - BYOK: `ai_credentials.api_key` usa o cast `encrypted`. O provedor é registrado com nome próprio
   por tenant (`tenant_{id}_{provider}`) e passado em `prompt(provider:)` e `generate(provider:)`.
   Nunca sobrescrever `ai.providers.openai` em tempo de execução.
@@ -116,7 +121,6 @@ app/Modules/Company/
 app/Modules/Edital/
 app/Modules/Pdf/
 pdf-service/
-config/tenancy.php
 docs/architecture.md
 docs/roadmap.md
 tests/Feature/

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Tenancy\Http\Middleware\InitializeTenancyByUser;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Em produção o Caddy termina o HTTPS e repassa ao PHP-FPM pela rede
         // interna do Compose. Sem isso, o Laravel gera URLs http://.
         $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
+            'tenant' => InitializeTenancyByUser::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -45,17 +45,24 @@ Regras:
 
 ## Multi-tenancy
 
-- Pacote: `stancl/tenancy` 3.x, modo **single database**.
-- Identificação: middleware `InitializeTenancyByUser`, depois do `auth`. Não usamos domínio nem
-  subdomínio.
-- Models principais usam `BelongsToTenant` (escopo global e preenchimento de `tenant_id`).
-- Models filhos usam `BelongsToPrimaryModel` (escopo pela relação com o model principal).
-- Bootstrapper ativo: fila (`QueueTenancyBootstrapper`), para jobs rodarem no contexto do tenant
-  que os disparou.
+- Camada própria e fina no módulo `Tenancy`, em **single database**. A decisão inicial era o
+  `stancl/tenancy`, mas em single database ele se resume a um escopo global e à propagação do
+  tenant para a fila. Com o Packagist indisponível no ambiente de desenvolvimento, a camada própria
+  saiu mais simples de manter. Se um dia o pacote voltar, a troca fica restrita ao módulo.
+- `CurrentTenant` (singleton) guarda o tenant da requisição ou do job.
+- Identificação: middleware `tenant` (`InitializeTenancyByUser`), depois do `auth`. Organização
+  suspensa recebe 403.
+- Toda tabela do tenant tem `tenant_id` direto (inclusive tabelas filhas), com o trait
+  `BelongsToTenant`: escopo global por tenant e preenchimento automático na criação.
+- **Fail-closed:** sem tenant ativo, consultas Eloquent não devolvem nada e gravações lançam
+  `MissingTenantException`.
+- Fila: o payload de todo job leva `tenant_id`, e o worker restaura esse tenant antes de executar
+  (e o anterior depois, o que cobre a fila `sync`).
 - Pontos de atenção: `DB::` e SQL cru não são escopados; regras `unique` e `exists` precisam do
   filtro de `tenant_id`; índices únicos incluem `tenant_id`.
-- Defesa em profundidade: teste de isolamento obrigatório. Row Level Security do PostgreSQL fica
-  para quando a v4 do pacote estabilizar.
+- Organizações e usuários são criados com `php artisan tenant:create "Nome" email@dominio`.
+- Defesa em profundidade: teste de isolamento obrigatório (`tests/Feature/Tenancy`). Row Level
+  Security do PostgreSQL fica como evolução.
 
 ## BYOK e IA
 

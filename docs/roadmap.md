@@ -3,7 +3,7 @@
 ## Fase 0: fundação
 
 - [x] Monólito modular em `app/Modules`
-- [ ] Tenancy single database com identificação pelo usuário
+- [x] Tenancy single database com identificação pelo usuário
 - [ ] Login por sessão
 - [ ] Credenciais de IA por tenant (BYOK) e log de uso
 - [ ] Esquema de empresas (companies, CNAEs, QSA, snapshots)
