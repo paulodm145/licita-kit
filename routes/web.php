@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Ai\Http\Controllers\AiCredentialController;
 use App\Modules\Edital\Http\Controllers\EditalController;
 use App\Modules\Notifications\Http\Controllers\NotificationRouteController;
 use App\Modules\Notifications\Http\Controllers\TelegramWebhookController;
@@ -20,6 +21,13 @@ Route::view('/', 'app')->middleware(['auth', 'tenant']);
 Route::post('/editais/analyze', [EditalController::class, 'analyze'])
     ->middleware(['auth', 'tenant'])
     ->name('editais.analyze');
+
+// Chave de IA da organização (BYOK).
+Route::middleware(['auth', 'tenant'])->prefix('ai-credentials')->name('ai-credentials.')->group(function () {
+    Route::get('/', [AiCredentialController::class, 'index'])->name('index');
+    Route::put('{provider}', [AiCredentialController::class, 'update'])->name('update');
+    Route::delete('{provider}', [AiCredentialController::class, 'destroy'])->name('destroy');
+});
 
 // Alertas: canais do usuário logado.
 Route::middleware(['auth', 'tenant'])->prefix('notification-routes')->name('notification-routes.')->group(function () {

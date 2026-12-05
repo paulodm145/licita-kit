@@ -3,6 +3,8 @@
 namespace App\Modules\Edital\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Ai\Exceptions\MissingAiCredentialException;
+use App\Modules\Ai\TenantAi;
 use App\Modules\Edital\Ai\Agents\HabilitationAnalyst;
 use App\Modules\Edital\Services\EditalIngestor;
 use App\Modules\Tenancy\CurrentTenant;
@@ -17,6 +19,7 @@ class EditalController extends Controller
     public function __construct(
         private EditalIngestor $ingestor,
         private CurrentTenant $currentTenant,
+        private TenantAi $ai,
     ) {}
 
     /**
@@ -47,7 +50,11 @@ class EditalController extends Controller
             );
 
             $response = HabilitationAnalyst::make(document: $document)
-                ->prompt('Monte a lista de documentos de habilitação exigidos por este edital.');
+                ->prompt(
+                    'Monte a lista de documentos de habilitação exigidos por este edital.',
+                    provider: $this->ai->provider(),
+                    model: $this->ai->chatModel(),
+                );
 
             return response()->json([
                 'document' => [
@@ -59,6 +66,8 @@ class EditalController extends Controller
                 'documents' => $response['documents'] ?? [],
                 'warnings' => $response['warnings'] ?? [],
             ]);
+        } catch (MissingAiCredentialException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
             Log::error('Falha ao analisar o edital', ['exception' => $e]);
 

@@ -2,9 +2,11 @@
 
 namespace App\Modules\Edital\Ai\Agents;
 
+use App\Modules\Ai\TenantAi;
 use App\Modules\Edital\Models\Document;
 use App\Modules\Edital\Models\DocumentChunk;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Arr;
 use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Attributes\Provider;
 use Laravel\Ai\Attributes\Timeout;
@@ -83,13 +85,18 @@ class HabilitationAnalyst implements Agent, HasStructuredOutput, HasTools
     public function tools(): iterable
     {
         return [
-            SimilaritySearch::usingModel(
-                model: DocumentChunk::class,
-                column: 'embedding',
-                minSimilarity: 0.15,
-                limit: 8,
-                query: fn ($query) => $query->where('document_id', $this->document->id),
-            )->withDescription(
+            // A consulta também vira embedding com a chave do tenant. O usingModel()
+            // do SDK usaria o provedor padrão da aplicação, que não existe (BYOK).
+            (new SimilaritySearch(using: function (string $query) {
+                $vector = app(TenantAi::class)->embed([$query], cache: true)[0];
+
+                return DocumentChunk::query()
+                    ->where('document_id', $this->document->id)
+                    ->whereVectorSimilarTo('embedding', $vector, minSimilarity: 0.15)
+                    ->limit(8)
+                    ->get()
+                    ->map(fn (DocumentChunk $chunk) => Arr::except($chunk->toArray(), ['embedding']));
+            }))->withDescription(
                 'Busca trechos do edital por similaridade semântica. Receba uma consulta '
                 .'em linguagem natural e devolve os trechos mais próximos, com o número '
                 .'da página de cada um.'

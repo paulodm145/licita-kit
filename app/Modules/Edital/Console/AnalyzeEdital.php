@@ -2,6 +2,7 @@
 
 namespace App\Modules\Edital\Console;
 
+use App\Modules\Ai\TenantAi;
 use App\Modules\Edital\Ai\Agents\HabilitationAnalyst;
 use App\Modules\Edital\Models\Document;
 use App\Modules\Tenancy\Console\Concerns\RunsInUserTenant;
@@ -29,7 +30,11 @@ class AnalyzeEdital extends Command
         $this->info("Analisando {$document->original_name}...");
 
         $response = HabilitationAnalyst::make(document: $document)
-            ->prompt('Monte a lista de documentos de habilitação exigidos por este edital.');
+            ->prompt(
+                'Monte a lista de documentos de habilitação exigidos por este edital.',
+                provider: app(TenantAi::class)->provider(),
+                model: app(TenantAi::class)->chatModel(),
+            );
 
         $rows = collect($response['documents'] ?? [])->map(fn (array $item) => [
             $item['name'],

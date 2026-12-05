@@ -2,6 +2,7 @@
 
 namespace App\Modules\Edital\Console;
 
+use App\Modules\Ai\TenantAi;
 use App\Modules\Edital\Models\Document;
 use App\Modules\Edital\Models\DocumentChunk;
 use App\Modules\Tenancy\Console\Concerns\RunsInUserTenant;
@@ -27,11 +28,12 @@ class SearchEdital extends Command
             ? Document::query()->where('status', 'ready')->findOrFail($this->argument('document'))
             : Document::query()->where('status', 'ready')->latest()->firstOrFail();
 
-        // O whereVectorSimilarTo aceita a string direta: o Laravel gera o
-        // embedding da busca por conta própria e ordena por similaridade.
+        // O embedding da busca usa a chave do tenant (BYOK), não o provedor padrão.
+        $vector = app(TenantAi::class)->embed([$query], cache: true)[0];
+
         $chunks = DocumentChunk::query()
             ->where('document_id', $document->id)
-            ->whereVectorSimilarTo('embedding', $query, minSimilarity: 0.2)
+            ->whereVectorSimilarTo('embedding', $vector, minSimilarity: 0.2)
             ->limit((int) $this->option('limit'))
             ->get();
 

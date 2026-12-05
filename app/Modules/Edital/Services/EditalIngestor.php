@@ -2,9 +2,9 @@
 
 namespace App\Modules\Edital\Services;
 
+use App\Modules\Ai\TenantAi;
 use App\Modules\Edital\Models\Document;
 use Illuminate\Support\Facades\Process;
-use Laravel\Ai\Embeddings;
 use RuntimeException;
 use Throwable;
 
@@ -23,12 +23,7 @@ class EditalIngestor
 
     private const EMBEDDING_ATTEMPTS = 3;
 
-    /**
-     * O padrão do SDK é 30 segundos, e um lote de trechos longos passa disso
-     * quando a rede oscila. O erro chega disfarçado de falha de conexão com o
-     * provedor, e só o stack trace mostra que veio da chamada de embeddings.
-     */
-    private const EMBEDDING_TIMEOUT = 120;
+    public function __construct(private TenantAi $ai) {}
 
     /**
      * Extrai, corta, vetoriza e grava o documento.
@@ -38,6 +33,9 @@ class EditalIngestor
      */
     public function ingest(string $path, ?string $originalName = null, ?callable $onBatch = null): Document
     {
+        // Falha cedo, antes de gravar o documento, se o tenant não tem chave de IA.
+        $this->ai->credential();
+
         $text = $this->extractText($path);
         $pages = $this->extractPages($text);
         $chunks = $this->splitIntoChunks($pages);
@@ -52,15 +50,12 @@ class EditalIngestor
 
         try {
             foreach (array_chunk($chunks, self::EMBEDDING_BATCH) as $batch) {
-                // O cache usa provedor, modelo, dimensões e conteúdo como chave, então
-                // reprocessar o mesmo documento não gera custo novo. Ajuda bastante
-                // enquanto se ajusta o tamanho do pedaço.
-                $response = retry(
+                // Embeddings com a chave do tenant (BYOK). Edital é documento
+                // público, então o cache por conteúdo é seguro e evita pagar duas
+                // vezes pelo mesmo texto.
+                $embeddings = retry(
                     self::EMBEDDING_ATTEMPTS,
-                    fn () => Embeddings::for(array_column($batch, 'content'))
-                        ->timeout(self::EMBEDDING_TIMEOUT)
-                        ->cache()
-                        ->generate(),
+                    fn () => $this->ai->embed(array_column($batch, 'content'), cache: true),
                     sleepMilliseconds: 2000,
                 );
 
@@ -68,7 +63,7 @@ class EditalIngestor
                     $document->chunks()->create([
                         'content' => $chunk['content'],
                         'page' => $chunk['page'],
-                        'embedding' => $response->embeddings[$index],
+                        'embedding' => $embeddings[$index],
                     ]);
                 }
 

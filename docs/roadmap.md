@@ -4,11 +4,13 @@
 
 - [x] Monólito modular em `app/Modules`
 - [x] Tenancy single database com identificação pelo usuário
-- [ ] Login por sessão
-- [ ] Credenciais de IA por tenant (BYOK) e log de uso
+- [x] Login por sessão
+- [x] Credenciais de IA por tenant (BYOK)
+- [ ] Log de uso de IA por tenant
 - [ ] Esquema de empresas (companies, CNAEs, QSA, snapshots)
-- [ ] Editais escopados por tenant e por empresa
-- [ ] Testes em PostgreSQL com teste de isolamento entre tenants
+- [x] Editais escopados por tenant
+- [ ] Editais vinculados a uma empresa
+- [x] Testes em PostgreSQL com teste de isolamento entre tenants
 - [x] Fila com worker no Compose
 - [x] `pdf-service` com endpoint `/pages` (classificação de página)
 - [x] Compose e Dockerfile de produção, com `deploy.sh`
