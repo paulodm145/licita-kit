@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // interna do Compose. Sem isso, o Laravel gera URLs http://.
         $middleware->trustProxies(at: '*');
 
+        // O webhook do Telegram é autenticado pelo cabeçalho secreto, não por CSRF.
+        $middleware->validateCsrfTokens(except: ['webhooks/*']);
+
         $middleware->alias([
             'tenant' => InitializeTenancyByUser::class,
         ]);

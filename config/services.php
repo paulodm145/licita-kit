@@ -41,4 +41,17 @@ return [
         'timeout' => (int) env('PDF_SERVICE_TIMEOUT', 120),
     ],
 
+    // Bot da plataforma para alertas. O webhook exige HTTPS (APP_URL).
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'bot_username' => env('TELEGRAM_BOT_USERNAME'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+    ],
+
+    // Push para o celular. ntfy.sh é gratuito; dá para hospedar o próprio servidor depois.
+    'ntfy' => [
+        'url' => env('NTFY_URL', 'https://ntfy.sh'),
+        'token' => env('NTFY_TOKEN'),
+    ],
+
 ];

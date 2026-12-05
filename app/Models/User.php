@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Modules\Notifications\NotificationRouter;
 use App\Modules\Tenancy\Models\Tenant;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,6 +27,15 @@ class User extends Authenticatable
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    /**
+     * Endereço dos alertas por e-mail: o cadastrado no módulo de notificações
+     * ou, na falta dele, o e-mail da conta.
+     */
+    public function routeNotificationForMail(): string
+    {
+        return app(NotificationRouter::class)->mailTargetFor($this);
     }
 
     /**
