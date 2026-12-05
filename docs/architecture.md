@@ -32,7 +32,8 @@ app/Modules/
 ├── Company/   empresas, CNAEs, QSA, snapshots de CNPJ
 ├── Edital/    ingestão, embeddings, agentes, checklist
 ├── Vault/     (Fase 2) cofre de certidões
-└── Pricing/   (Fase 4) lotes, itens, planilha, exportação
+├── Pricing/   (Fase 4) lotes, itens, planilha, exportação
+└── Insight/   (Fase 5) faixa de lance, exequibilidade, pontos de atenção, recursos
 ```
 
 Regras:

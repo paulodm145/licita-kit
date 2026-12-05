@@ -44,6 +44,7 @@ consulta a tabela de outro módulo diretamente.**
 | `Pdf` | Cliente do `pdf-service` e DTOs (`PageAnalysis`, `PageInfo`) |
 | `Vault` (Fase 2) | Cofre de certidões e documentos com validade |
 | `Pricing` (Fase 4) | Lotes, itens, planilha e exportação |
+| `Insight` (Fase 5) | Faixa de lance, exequibilidade, pontos de atenção e recursos |
 
 Serviços auxiliares: `pdf-service` em Python (FastAPI) para tabelas, OCR e merge de PDF, acessível
 só pela rede interna, sem acesso ao banco.

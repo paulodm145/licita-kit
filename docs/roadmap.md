@@ -30,6 +30,7 @@
 ## Fase 3: edital
 
 - [ ] Ingestão e análise em fila, com progresso na interface
+- [ ] Numeração das cláusulas (item e página) guardada em cada pedaço do texto
 - [ ] Dados do certame (órgão, modalidade, data da sessão, exclusividade ME/EPP)
 - [ ] Extração de lotes e itens via `pdf-service` e normalização com IA
 - [ ] Cruzamento checklist × cofre × porte, com validade na data da sessão
@@ -42,7 +43,17 @@
 - [ ] Exportação em XLSX, CSV e PDF
 - [ ] Pacote de habilitação em ZIP ou PDF único
 
-## Fase 5: comercial
+## Fase 5: inteligência do certame
+
+Especificação em [docs/specs/insight.md](specs/insight.md).
+
+- [ ] Faixa de lance (verde, amarela, vermelha) a partir do custo e do critério do edital
+- [ ] Kit de exequibilidade pronto antes da sessão
+- [ ] Varredura profunda do edital com item, página e trecho verificados
+- [ ] Registro de lances da ata, sugestão de recurso e controle de prazos
+- [ ] Histórico de preços homologados no PNCP
+
+## Fase 6: comercial
 
 - [ ] Notificações por WhatsApp e e-mail
 - [ ] Sincronização com o PNCP e histórico de preços
