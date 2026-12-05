@@ -32,7 +32,7 @@
 ## Fase 3: edital
 
 - [ ] Ingestão e análise em fila, com progresso na interface
-- [ ] Numeração das cláusulas (item e página) guardada em cada pedaço do texto
+- [x] Numeração das cláusulas (item e página) guardada em cada pedaço do texto
 - [ ] Dados do certame (órgão, modalidade, data da sessão, exclusividade ME/EPP)
 - [ ] Extração de lotes e itens via `pdf-service` e normalização com IA
 - [ ] Cruzamento checklist × cofre × porte, com validade na data da sessão

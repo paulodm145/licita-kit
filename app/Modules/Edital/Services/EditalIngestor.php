@@ -4,6 +4,7 @@ namespace App\Modules\Edital\Services;
 
 use App\Modules\Ai\TenantAi;
 use App\Modules\Edital\Models\Document;
+use App\Modules\Edital\Support\ClauseDetector;
 use Illuminate\Support\Facades\Process;
 use RuntimeException;
 use Throwable;
@@ -23,7 +24,10 @@ class EditalIngestor
 
     private const EMBEDDING_ATTEMPTS = 3;
 
-    public function __construct(private TenantAi $ai) {}
+    public function __construct(
+        private TenantAi $ai,
+        private ClauseDetector $clauses,
+    ) {}
 
     /**
      * Extrai, corta, vetoriza e grava o documento.
@@ -63,6 +67,7 @@ class EditalIngestor
                     $document->chunks()->create([
                         'content' => $chunk['content'],
                         'page' => $chunk['page'],
+                        'clause' => $chunk['clause'],
                         'embedding' => $embeddings[$index],
                     ]);
                 }
@@ -123,22 +128,40 @@ class EditalIngestor
 
     /**
      * @param  string[]  $pages
-     * @return array<int, array{content: string, page: int}>
+     * @return array<int, array{content: string, page: int, clause: ?string}>
      */
-    private function splitIntoChunks(array $pages): array
+    public function splitIntoChunks(array $pages): array
     {
         $chunks = [];
+        // Item vigente: um trecho sem numeração própria continua o item anterior,
+        // inclusive quando o item começa numa página e termina na seguinte.
+        $active = null;
 
         foreach ($pages as $index => $pageText) {
             foreach ($this->splitPage($pageText) as $content) {
                 $chunks[] = [
                     'content' => $content,
                     'page' => $index + 1,
+                    'clause' => $this->clauseFor($content, $active),
                 ];
+
+                $active = $this->clauses->lastIn($content) ?? $active;
             }
         }
 
         return $chunks;
+    }
+
+    /**
+     * Se o trecho abre com um item numerado, vale esse item. Senão, o trecho é
+     * continuação do item vigente.
+     */
+    private function clauseFor(string $content, ?string $active): ?string
+    {
+        $firstLine = strtok(ltrim($content), "\n") ?: '';
+        $opening = $this->clauses->firstIn($firstLine);
+
+        return $opening ?? $active ?? $this->clauses->firstIn($content);
     }
 
     /**
