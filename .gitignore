@@ -28,3 +28,6 @@ Thumbs.db
 
 # Backups gerados pelo deploy.sh
 /backups
+
+# Marca de que o bootstrap.sh já rodou
+/.bootstrap-done

@@ -25,6 +25,20 @@ Arquivos de configuração: `docker-compose.prod.yml`, `docker/production/` e
   emitir o certificado HTTPS depois que o DNS propagar.
 - Acesso SSH com chave.
 
+## Atalho: tudo em um comando
+
+Com o DNS apontando para o VPS, como root:
+
+```bash
+git clone https://github.com/paulodm145/licita-kit.git /opt/licita-kit
+cd /opt/licita-kit
+./bootstrap.sh --production
+```
+
+O script prepara o servidor, cria o `.env`, sobe a stack, cria a organização e o primeiro usuário,
+salva a chave de IA, ativa o push (e o Telegram, se você informar o token do bot), cria a primeira
+busca do radar e agenda o backup. As seções abaixo descrevem as mesmas etapas, uma a uma.
+
 ## 1. Preparar o servidor (uma vez)
 
 Como root, num servidor novo:

@@ -58,9 +58,23 @@ docker compose exec app npm run dev -- --host 0.0.0.0
 
 A chave de IA não fica no `.env`: cada tenant cadastra a sua dentro do sistema.
 
-## Primeiros passos
+## Instalação em um comando
 
-Depois do `./setup.sh`, dentro do container (`docker compose exec app ...`):
+```bash
+./bootstrap.sh                # no seu computador
+./bootstrap.sh --production   # no VPS (Ubuntu 24.04)
+```
+
+O `bootstrap.sh` faz as perguntas no começo (organização, e-mail, chave de IA, push e radar) e
+depois roda sozinho: sobe o ambiente, cria a organização e o seu usuário, salva a chave de IA,
+ativa o push no celular e cria a primeira busca do radar. Em produção também prepara o servidor
+(se o Docker ainda não estiver instalado), gera os segredos, configura o Telegram e agenda o
+backup. Ele roda uma vez só: na segunda execução apenas avisa, a menos que receba `--force`.
+Variáveis `LK_*` permitem rodar sem perguntas (veja `./bootstrap.sh --help`).
+
+## Primeiros passos (manual)
+
+Se preferir fazer cada etapa, depois do `./setup.sh`, dentro do container (`docker compose exec app ...`):
 
 ```bash
 # Organização e primeiro usuário (mostra uma senha temporária)
