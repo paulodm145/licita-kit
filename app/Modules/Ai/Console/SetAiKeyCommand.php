@@ -14,7 +14,8 @@ class SetAiKeyCommand extends Command
     protected $signature = 'ai:set-key
         {--user= : E-mail de um usuário da organização}
         {--provider=openai : Provedor de IA}
-        {--chat-model= : Modelo de chat (opcional)}';
+        {--chat-model= : Modelo de chat (opcional)}
+        {--stdin : Lê a chave da entrada padrão, para scripts (não aparece em argumentos nem no histórico)}';
 
     protected $description = 'Cadastra a chave de IA da organização (BYOK)';
 
@@ -29,8 +30,11 @@ class SetAiKeyCommand extends Command
         }
 
         return $this->runInUserTenant(function () use ($provider) {
-            // secret() não ecoa a chave no terminal nem a grava no histórico do shell.
-            $key = trim((string) $this->secret('Cole a chave de API'));
+            // secret() não ecoa a chave no terminal; --stdin serve para scripts.
+            // Nunca aceitar a chave como argumento: ficaria no histórico e no ps.
+            $key = $this->option('stdin')
+                ? trim((string) stream_get_contents(STDIN))
+                : trim((string) $this->secret('Cole a chave de API'));
 
             if (mb_strlen($key) < 20) {
                 $this->error('Chave muito curta.');
