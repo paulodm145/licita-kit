@@ -22,8 +22,14 @@ class CreateTenant extends Command
     {
         $email = Str::lower($this->argument('email'));
 
+        if (User::where('email', $email)->exists()) {
+            $this->error("Usuário {$email} já existe.");
+
+            return self::FAILURE;
+        }
+
         $validator = Validator::make(['email' => $email], [
-            'email' => ['required', 'email', 'unique:users,email'],
+            'email' => ['required', 'email'],
         ]);
 
         if ($validator->fails()) {

@@ -136,6 +136,10 @@ class TenancyTest extends TestCase
 
         $user = User::where('email', 'paulo@example.com')->firstOrFail();
         $this->assertSame('PRB Eventos', $user->tenant->name);
+
+        $this->artisan('tenant:create', ['name' => 'Outra', 'email' => 'paulo@example.com'])
+            ->expectsOutputToContain('já existe')
+            ->assertFailed();
     }
 }
 
